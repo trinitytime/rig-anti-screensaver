@@ -1,0 +1,21 @@
+{
+  "name": "rig-anti-screensaver",
+  "version": "0.1.0",
+  "description": "주기적으로 키를 눌러 화면 보호기와 자동 잠금을 막습니다.",
+  "license": "MIT",
+  "author": "buwon",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/trinitytime/rig-anti-screensaver.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "rig": {
+    "id": "anti-screensaver",
+    "displayName": "Anti Screensaver",
+    "entry": "./index.mjs",
+    "requires": []
+  }
+}
