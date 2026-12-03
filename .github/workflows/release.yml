@@ -1,0 +1,38 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME does not match package.json version v$version"; exit 1; }
+
+      - name: Build
+        run: |
+          mkdir dist
+          zip dist/anti-screensaver.zip package.json index.mjs README.md LICENSE
+          node -e "
+            const { createHash } = require('node:crypto')
+            const { readFileSync, writeFileSync } = require('node:fs')
+            const pkg = require('./package.json')
+            const sha256 = createHash('sha256').update(readFileSync('dist/anti-screensaver.zip')).digest('hex')
+            const archive = 'https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/anti-screensaver.zip'
+            writeFileSync('dist/manifest.json', JSON.stringify({ id: pkg.rig.id, version: pkg.version, archive, sha256 }, null, 2))
+          "
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/anti-screensaver.zip dist/manifest.json --title "$GITHUB_REF_NAME" --generate-notes
